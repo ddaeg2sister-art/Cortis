@@ -43,3 +43,9 @@ Get-ChildItem .\Cortis\bin\Debug\net9.0-android -Recurse -Filter '*-Signed.apk'
 생성된 signed APK를 에뮬레이터/테스트 기기에 설치하고 동작을 확인한다. 기존 앱과 서명이 다를 수 있으므로 학습 기록 보존 여부를 확인한 후 설치한다. Android SDK의 adb가 설정되어 있으면 `adb install -r <signed-apk-path>`로 설치 가능하다. 저장소 Releases에서 태그 `v1.0.0`(이미 존재하면 새 버전)을 생성하고 실제 APK를 첨부한다. 버전·커밋 SHA·SHA256 해시(`Get-FileHash <apk-path>`) 및 설치 환경을 릴리스 설명에 기록한다. 서명 비밀번호 및 keystore는 공개하지 않는다.
 
 참고: [Microsoft .NET MAUI Android publish](https://learn.microsoft.com/en-us/dotnet/maui/android/deployment/publish-cli?view=net-maui-9.0), [Firebase REST](https://firebase.google.com/docs/database/rest/start), [Firebase Database Security Rules](https://firebase.google.com/docs/database/security).
+
+## 개인 저장소에서 평가용 APK 설치
+- [개인 배포 페이지](https://github.com/ddaeg2sister-art/Cortis/releases/latest), [APK 직접 다운로드](https://github.com/ddaeg2sister-art/Cortis/releases/download/v.1.0.0/com.companyname.cortis-Signed.1.apk).
+- SHA-256: `075c0b625dd0fc0279cb7ad7dc993404eadb6d0592e10555174799a67db01087`. 다운로드 파일 해시는 `Get-FileHash -Algorithm SHA256 <파일경로>`로 비교한다.
+- Android Debug 평가용 배포본이며 학교 저장소의 APK와 동일한 해시이다. 새 설치 및 실제 화면 검증 결과는 TEST_REPORT.md에 별도 기록한다.
+- 개인 저장소 기본 브랜치는 master이며 [CI](https://github.com/ddaeg2sister-art/Cortis/actions)는 main과 master의 push에서 작동한다.

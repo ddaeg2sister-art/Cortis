@@ -5,11 +5,11 @@
 결과: 8/8 PASS. 자세한 출력은 [test-output.txt](test-output.txt). 테스트 대상은 제공된 20문항 JSON 스냅샷이다. 기기 수, 문항 수, 선택지 후보 수, 필수 필드, 해설 항목, 정답 전문 노출 및 잘못된 데이터 탐지 등을 검사한다. 실제 랜덤 출제 코드·Firebase 서버·Android 화면에 대한 자동 통합 테스트는 아니다.
 
 ## 수동 및 통합 검증
-이전 개발 대화에서 Android 빌드 성공, 실습 완료 후 저장 성공(사용자 보고), 개선된 정답 후 가이드(실제 캡처)가 확인됐다. 이번 보완 커밋 전체를 다시 빌드하거나 실제 기기에서 실행한 것은 아니다. 이전 증거는 최신 커밋의 통과로 간주하지 않는다.
+이전 개발 대화에서 Android 빌드 성공, 실습 완료 후 저장 성공(사용자 보고), 개선된 정답 후 가이드(실제 캡처)가 확인됐다. 학교 저장소 및 개인 저장소에서 CI Android 빌드가 성공하였다. 최신 배포 APK의 독립 설치 및 수동 기능 검증은 별도 확인이 필요하다. 이전 화면 증거를 최신 수동 시험 통과로 간주하지 않는다.
 
 | ID | 시험 절차 | 기대 결과 | 최신 커밋 결과 |
 |---|---|---|---|
-| T01 | Android Debug 빌드, 실행 | 오류 0, 로그인 화면 | 미실시 |
+| T01 | Android Debug 빌드, 실행 | 오류 0, 로그인 화면 | CI 빌드 성공 / 최신 설치·실행 미확인 |
 | T02 | 가입·로그인·로그아웃 | 테스트 계정 인증 및 화면 이동 | 미실시 |
 | T03 | 잘못된 비밀번호 | 오류 안내, 홈 진입 차단 | 미실시 |
 | T04 | 실습 3문항, 보기 확인 | 서로 다른 기기 3종, 각 보기 4개 | 미실시 |
@@ -24,21 +24,19 @@
 | T13 | APK 설치 후 최초 실행 | 새 설치에서 정상 실행 | 미실시 |
 
 실제 수행일, 시험자, 기기/OS, 커밋 SHA, 결과(PASS/FAIL), 증거 경로를 기록한다. 개인 이메일과 UID는 캡처에서 가린다. 실제로 확인되지 않은 항목을 PASS로 변경하지 않는다.
-## 최종 빌드 및 배포 검증 결과
 
-| 검증 항목 | 결과 |
-|---|---|
-| Android Debug 빌드 | 성공 (오류 0개, 경고 2개) |
-| 문항 데이터 자동 검사 | 8/8 PASS |
-| GitHub Actions Content Tests | SUCCESS |
-| GitHub Actions Android Build | SUCCESS |
-| Signed APK 생성 | 성공 |
-| GitHub Releases 배포 | 성공 |
-| APK 파일 크기 | 약 15.8 MiB |
+## 개인 저장소 최종 검증 (2026-12-09 확인)
 
-### 검증 증빙 자료
+| 항목 | 결과 | 근거 |
+|---|---|---|
+| 개인 기본 브랜치 | master | [검증 커밋](https://github.com/ddaeg2sister-art/Cortis/commit/a9d02d3a69636b7f05b3dd5a73cb94661ad01323) |
+| content-tests | SUCCESS, 8개 데이터 검사 | [CI](https://github.com/ddaeg2sister-art/Cortis/actions/runs/48284012176) |
+| android-build | SUCCESS | [CI](https://github.com/ddaeg2sister-art/Cortis/actions/runs/48284012176) |
+| 학교 CI | SUCCESS | [학교 CI](https://github.com/KYU-SW/4-/actions/runs/47493881303) |
+| 개인 APK 배포 | 등록 확인, 16,565,255 bytes | [Release](https://github.com/ddaeg2sister-art/Cortis/releases/latest) |
+| 학교 APK와 동일 여부 | 양쪽 GitHub asset SHA-256 일치 | 아래 해시 |
+| 최신 APK 실제 설치 및 기능 시험 | 미확인 | T01–T13 별도 기록 |
 
-- 자동 빌드 및 테스트: https://github.com/KYU-SW/4-/actions/runs/47492072527
-- APK 배포: https://github.com/KYU-SW/4-/releases/latest
+개인 APK SHA-256: `075c0b625dd0fc0279cb7ad7dc993404eadb6d0592e10555174799a67db01087`
 
-실제 확인된 빌드 및 자동 검사 결과를 기록하였다. 최신 배포본의 전체 기능 검증 및 학습 효과 평가는 별도로 진행한다.
+이전 학교 저장소의 로컬 빌드 결과: 성공(오류 0, 경고 2; 개발 대화의 실행 결과). 개인 CI 성공은 해당 검증 커밋 기준이며 이후 문서 전용 변경 커밋은 별도 CI 결과를 참조한다. 업로드된 APK는 학교 배포본의 복사본으로, 개인 CI 생성 아티팩트와 바이트 동일하다는 주장은 하지 않는다.

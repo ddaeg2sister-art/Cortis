@@ -1,13 +1,23 @@
-﻿**[Android APK Download](https://github.com/KYU-SW/4-/releases/latest) | [School Project](https://github.com/KYU-SW/4-) | [Portfolio CI](https://github.com/ddaeg2sister-art/Cortis/actions)**
-
 <p align="center"><img src="app-icon.png" width="100" alt="Cortis icon" /></p>
 <h1 align="center">Cortis | 의료기기 오류 대응 학습 앱</h1>
 <p align="center">Medical Device Error Response Training · .NET MAUI / Firebase</p>
+
+<p align="center">
+  <a href="https://github.com/ddaeg2sister-art/Cortis/releases/download/v.1.0.0/com.companyname.cortis-Signed.1.apk"><img alt="Android APK 다운로드" src="https://img.shields.io/badge/Android-APK%20Download-238636"></a>
+  <a href="https://github.com/ddaeg2sister-art/Cortis/actions"><img alt="자동 검증" src="https://github.com/ddaeg2sister-art/Cortis/actions/workflows/ci.yml/badge.svg?branch=master"></a>
+</p>
+
+**평가 대상:** 개인 저장소 `master` · [APK 배포](https://github.com/ddaeg2sister-art/Cortis/releases/latest) · [CI 성공 기록](https://github.com/ddaeg2sister-art/Cortis/actions/runs/48284012176) · [학교 프로젝트 원본](https://github.com/KYU-SW/4-)
+
+> 최종 발표에서는 메디 서포트라는 프로젝트명을 사용하며, GitHub 및 앱 프로젝트명은 Cortis이다.
 
 ## 1. 프로젝트 배경 및 필요성
 의료IT공학 및 의료기기 관련 전공 학생은 실습 장비와 실습 시간의 제약 때문에 다양한 장비 오류를 반복 경험하기 어렵다. 실제 환자가 연결된 장비에서 시행착오를 겪는 것은 안전상 적절하지 않다. Cortis는 증상 기반 모의 문항과 오류 대응 가이드를 제공해, 실습 전 오류 원인 판단과 안전한 점검 순서를 익히도록 설계한 교육용 Android 앱이다. 실제 환자 진단·치료나 장비 제어를 목적으로 하지 않는다.
 
 **학습 대상:** 의료기기 사용을 처음 배우는 전공 학생 및 초보 학습자. **학습 목표:** (1) 5종 장비의 대표 오류를 관찰 증상으로 구분 (2) 사용 전 확인 및 대응 절차 설명 (3) 고위험 장비에서 임의 조작을 피하고 보고 기준 이해 (4) 하루 3문제 목표와 최근 7일 기록을 통해 반복 학습.
+
+### 교육 설계의 연구 근거
+의료기기 사용 교육과 환자안전을 위한 모의훈련의 필요성은 [Dieckmann 등(2009)](https://doi.org/10.3233/WOR-2009-0860) 및 [WHO 환자안전 교육 지침](https://www.who.int/publications/i/item/9789241501958)에서 확인할 수 있다. 최종 발표에서 인용한 [Aalaei 등(2026)](https://doi.org/10.1186/s12909-026-09138-2)의 RhythmPath 연구(간호학생 13명, 대조군 없는 2주 연구)는 모바일 반복 학습의 가능성을 보여준다. [Mertens & Lindner(2025)](https://doi.org/10.1111/jcal.13112)는 재시도와 상세 피드백을 비교한 연구이며, Cortis의 정오답 처리 및 해설 제공 설계를 뒷받침하는 참고 자료이다. 외부 연구 결과는 Cortis 자체의 검증 결과가 아니다. [선행연구 및 설계 근거 전문](docs/RESEARCH_BASIS.md).
 
 ## 2. 주요 기능 및 구현
 | 기능 | 구현 내용 | 주요 파일 |
@@ -41,6 +51,8 @@ flowchart LR
   M --> T
   T --> U[(users / UID / studyHistory)]
 ```
+
+[기술 선정 이유, 핵심 코드, Fisher–Yates 출제 알고리즘, REST 흐름, 보안 및 예외 처리 상세](docs/TECHNICAL_DESIGN.md)
 
 ### 데이터 우선순위와 예외 동작
 - 신규 실습 시작 시 `FirebaseService.GetMedicalDevicesAsync()`가 `medicalDevices.json`을 HTTP GET으로 조회한다. 현재 실행 경로는 **Firebase 우선이 아니라 Firebase 전용**이다. 기존 `CreateDevices()`의 로컬 문항과 `SaveStudyResult()`의 Preferences 기록 함수는 이전 구현의 잔존 코드이며 자동 대체 경로가 아니다.
@@ -112,6 +124,8 @@ users/{uid}/studyHistory/{yyyy-MM-dd}/wrong
 
 출처: [Hamilton VenTrainer](https://www.hamilton-medical.com/en_US/Academy/VenTrainer.html), [B. Braun Training](https://www.bbraun.ie/en/products-and-solutions/therapies/infusion-therapy/training.html). 기능의 우월성이나 독점성은 주장하지 않는다. Cortis는 조작 시뮬레이터를 대체하지 않고 초기 학습과 반복 복습을 지원한다.
 
+추가 비교: 최종 발표의 [Smart Pump App for Infusion Pump Training (Quattromani 등, 2018)](https://doi.org/10.1016/j.ecns.2017.11.004)은 수액펌프 사용자 교육에 초점을 두며 Cortis는 기기 5종의 오류 판단과 대응 가이드에 집중한다. [상세 비교표](docs/RESEARCH_BASIS.md#3-비교-모델).
+
 기대효과: 오류 상황 판단 역량 강화, 안전한 사용법 이해, 실무 적응 준비, 자기주도 학습 지원. 실제 안전사고 감소 또는 교육 효과는 입증되지 않았다. [사전·사후 평가 설계 및 개인 기여 확인표](docs/EVALUATION.md)를 참고한다.
 
 ## 8. 실행 및 검증
@@ -123,7 +137,7 @@ dotnet build .\Cortis\Cortis.csproj -f net9.0-android -c Debug -p:TargetFramewor
 python -m unittest discover -s tests -v
 ```
 
-자동 테스트는 문항 데이터 계약을 검사하며 Android UI 테스트나 임상 검증과 다르다. [테스트 결과 및 수동 테스트표](docs/TEST_REPORT.md)와 [GitHub Actions](https://github.com/KYU-SW/4-/actions)를 참조한다. APK는 [Releases](https://github.com/KYU-SW/4-/releases)에 등록 후 해당 커밋과 설치 확인 결과를 기록한다. 현재 패키지 자체에는 APK가 포함되지 않는다.
+자동 테스트는 문항 데이터 계약을 검사하며 Android UI 테스트나 임상 검증과 다르다. [테스트 결과 및 수동 테스트표](docs/TEST_REPORT.md)와 [GitHub Actions](https://github.com/ddaeg2sister-art/Cortis/actions)를 참조한다. 개인 저장소의 동기화 커밋 `a9d02d3`에서 데이터 검사 및 Android 빌드가 성공했다. [서명 APK 직접 다운로드](https://github.com/ddaeg2sister-art/Cortis/releases/download/v.1.0.0/com.companyname.cortis-Signed.1.apk) 및 [개인 Releases](https://github.com/ddaeg2sister-art/Cortis/releases/latest). APK는 학교 저장소 배포본과 SHA-256이 동일하며 실제 설치 및 기능 검증은 별도 확인이 필요하다.
 
 ## 9. 프로젝트 구성
 ```text
@@ -147,11 +161,14 @@ Cortis/
 ```
 
 ## 10. 평가 대응 자료
+- [교육 설계 논문 및 비교 모델](docs/RESEARCH_BASIS.md)
+- [기술 설계 및 알고리즘](docs/TECHNICAL_DESIGN.md)
+- [실제 빌드·배포·기능 시험 기록](docs/TEST_REPORT.md)
+- [개인 기여 및 학습 효과 평가](docs/EVALUATION.md)
 - [평가 항목별 근거 위치](docs/RUBRIC_MAP.md)
 - [파일럿 사전·사후 평가 문항](docs/PILOT_QUIZ.md)
 
 ## 11. 한계 및 향후 개선
-제조사·모델별 알람 확장, 전문 검수, 교육 효과 실험, 오프라인 처리, 토큰 자동 갱신, 완전한 중복 저장 방지, 자동 UI 테스트가 남아 있다. .NET 9 프로젝트를 기준으로 하며 장기 유지보수 시 지원 중인 MAUI 버전으로 이전을 검토한다. 개발 이력은 [커밋](https://github.com/KYU-SW/4-/commits/main/)에서 확인할 수 있다.
+제조사·모델별 알람 확장, 전문 검수, 교육 효과 실험, 오프라인 처리, 토큰 자동 갱신, 완전한 중복 저장 방지, 자동 UI 테스트가 남아 있다. .NET 9 프로젝트를 기준으로 하며 장기 유지보수 시 지원 중인 MAUI 버전으로 이전을 검토한다. 개발 이력은 [개인 저장소 커밋](https://github.com/ddaeg2sister-art/Cortis/commits/master/)에서 확인할 수 있다.
 
 > 교육용 모의 실습 프로젝트. 실제 환자에게는 의료진의 판단 및 해당 제조사 공식 사용설명서·의료기관 절차를 우선한다. 실제 환자정보는 입력하지 않는다.
-

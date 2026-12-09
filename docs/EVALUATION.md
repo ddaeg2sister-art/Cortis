@@ -1,6 +1,6 @@
 # Cortis 프로젝트 평가 및 개인 기여 기록
 
-> 평가 대상: [KYU-SW/4-](https://github.com/KYU-SW/4-)의 `main` 브랜치. 이 문서는 확인된 구현 및 검증 성과와 아직 실시하지 않은 학습 효과 평가를 구분하여 기록한다.
+> 평가 대상: [개인 Cortis 저장소](https://github.com/ddaeg2sister-art/Cortis)의 `master` 브랜치. 학교 저장소는 팀 프로젝트 원본이다. 이 문서는 확인된 구현 및 검증 성과와 아직 실시하지 않은 학습 효과 평가를 구분하여 기록한다.
 
 ## 1. 개발 목적 및 학습 목표
 
@@ -23,6 +23,8 @@ Cortis는 의료IT공학 및 의료기기 관련 전공 학생이 실제 환자�
 
 Cortis의 주요 기여는 서로 다른 의료기기 오류를 하나의 모바일 학습 환경으로 통합하고, 정답 확인 이후에도 판단 근거와 안전 대응 절차를 학습할 수 있도록 구성한 점이다. Firebase Realtime Database를 이용해 원격 문항과 계정별 학습 기록을 관리하고, 오류 데이터를 앱 소스 전체를 다시 배포하지 않고 갱신할 수 있도록 설계하였다. [문항별 공식 자료 및 검수 기록](CONTENT_REVIEW.md)을 통해 학습 콘텐츠의 근거를 추적할 수 있다.
 
+[최종 발표에 사용한 RhythmPath, Smart Pump App 및 피드백 연구 상세 비교](RESEARCH_BASIS.md).
+
 ## 3. 개인 기여도 및 개발 이력
 
 GitHub 커밋 기록에서 확인된 등록·수정 작업의 계정은 `ddaeg2sister-art`이다. 아래 표는 해당 계정으로 저장소에 반영된 작업과 산출물의 연결 관계를 정리한 것이다. 커밋 작성자 정보만으로 팀원별 실제 개발 분담이나 단독 작성 여부까지 입증할 수는 없으며, 최종 개인별 역할은 팀 확인을 거쳐 확정한다.
@@ -36,6 +38,8 @@ GitHub 커밋 기록에서 확인된 등록·수정 작업의 계정은 `ddaeg2s
 | 학습 콘텐츠 개선 | 의료기기 5종·20문항 JSON, 판단 근거·사용 전 확인·대응 절차·주의사항 구성, 참고 문헌 매핑 | [ee0ffe3](https://github.com/KYU-SW/4-/commit/ee0ffe3ab2a1eb5541c43ed071aeb5964ad69b9a), [문항 데이터](../data/medicalDevices.json) |
 | 품질 검증 및 문서화 | 데이터 자동 검사, GitHub Actions Android 빌드 설정, 기술 설명·설치 가이드·평가 자료 정리 | [ee0ffe3](https://github.com/KYU-SW/4-/commit/ee0ffe3ab2a1eb5541c43ed071aeb5964ad69b9a) |
 | 배포 및 검증 기록 | 서명 APK 배포, 빌드 및 자동 검사 결과 문서화 | [35f90f3](https://github.com/KYU-SW/4-/commit/35f90f330335b07c8f6d1c0a1d333cc34a1f02e2), [Releases](https://github.com/KYU-SW/4-/releases/latest) |
+
+개인 포트폴리오 반영: [동기화 커밋 a9d02d3](https://github.com/ddaeg2sister-art/Cortis/commit/a9d02d3a69636b7f05b3dd5a73cb94661ad01323)에서 학교 원본과 77개 파일 경로가 일치하고, README 및 CI 설정 외 75개 파일의 blob이 일치함을 확인하였다. 학교 커밋 링크는 원본 개발 이력 증빙으로 유지한다.
 
 ## 4. 실제 확인된 개발 성과
 
@@ -51,7 +55,9 @@ GitHub 커밋 기록에서 확인된 등록·수정 작업의 계정은 `ddaeg2s
 | 최신 APK 전체 기능 및 실기기 실행 | 추가 확인 필요 | 새 설치, 로그인, 실습, 기록 및 계정 분리 검증 |
 | 전문가 임상 검수 | 미실시 또는 결과 미확인 | 담당 교수·의료기기 전문가 검토 필요 |
 
-증빙: [CI 실행 기록](https://github.com/KYU-SW/4-/actions/runs/47492072527) (검증 커밋 `ee0ffe3ab2a1eb5541c43ed071aeb5964ad69b9a`), [테스트 출력](test-output.txt), [기능 검증표](TEST_REPORT.md), [APK 배포](https://github.com/KYU-SW/4-/releases/tag/v.1.0.0).
+개인 저장소 검증: [CI 성공 기록](https://github.com/ddaeg2sister-art/Cortis/actions/runs/48284012176) (커밋 `a9d02d3a69636b7f05b3dd5a73cb94661ad01323`), [개인 APK 배포](https://github.com/ddaeg2sister-art/Cortis/releases/latest). 학교 APK와 SHA-256 동일.
+
+학교 원본 증빙: [CI 실행 기록](https://github.com/KYU-SW/4-/actions/runs/47492072527) (검증 커밋 `ee0ffe3ab2a1eb5541c43ed071aeb5964ad69b9a`), [테스트 출력](test-output.txt), [기능 검증표](TEST_REPORT.md), [APK 배포](https://github.com/KYU-SW/4-/releases/tag/v.1.0.0).
 
 자동 검사 성공은 문항 데이터 구조와 빌드 가능성에 대한 기술 검증이며, 모든 문항의 임상적 적절성·Android UI 동작·학습 효과를 입증하는 결과는 아니다. 배포 APK는 다운로드 후 별도 설치 검증이 필요하다.
 
