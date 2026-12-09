@@ -51,20 +51,27 @@
 
 
             <!-- 사진 들어갈 자리 -->
+
             <Border
                 x:Name="ImageArea"
                 HeightRequest="210"
                 BackgroundColor="White"
                 Stroke="#DCE4EF"
-                StrokeThickness="1">
+                StrokeThickness="1"
+                Padding="10">
 
                 <Border.StrokeShape>
                     <RoundRectangle CornerRadius="18" />
                 </Border.StrokeShape>
 
-                <!-- 사진은 나중에 여기에 추가 -->
+                <Image
+        x:Name="DeviceImage"
+        Aspect="AspectFit"
+        HorizontalOptions="Fill"
+        VerticalOptions="Fill" />
 
             </Border>
+
 
 
             <!-- 오류 상황 -->

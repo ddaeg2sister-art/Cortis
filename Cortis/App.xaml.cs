@@ -1,4 +1,8 @@
-﻿namespace Cortis
+﻿
+using Microsoft.Maui;
+using Microsoft.Maui.Controls;
+
+namespace Cortis
 {
     public partial class App : Application
     {
@@ -7,9 +11,10 @@
             InitializeComponent();
         }
 
-        protected override Window CreateWindow(IActivationState? activationState)
+        protected override Window CreateWindow(
+            IActivationState? activationState)
         {
-            return new Window(new AppShell());
+            return new Window(new LoginPage());
         }
     }
 }

@@ -1,4 +1,7 @@
-﻿namespace Cortis
+﻿
+using Microsoft.Maui.Controls;
+
+namespace Cortis
 {
     public partial class AppShell : Shell
     {

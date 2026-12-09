@@ -9,13 +9,16 @@
 
     <TabBar>
 
-        <!-- 홈 -->
         <ShellContent
             Title="홈"
             Route="HomePage"
             ContentTemplate="{DataTemplate local:HomePage}" />
 
-        <!-- 마이 -->
+        <ShellContent
+            Title="가이드"
+            Route="GuidePage"
+            ContentTemplate="{DataTemplate local:GuidePage}" />
+
         <ShellContent
             Title="마이"
             Route="MyPage"

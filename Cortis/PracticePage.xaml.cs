@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using Microsoft.Maui.Storage;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Cortis
 {
@@ -103,19 +105,20 @@ namespace Cortis
         {
             InitializeComponent();
 
-
             answerButtons = new List<Button>
+    {
+        AnswerButton1,
+        AnswerButton2,
+        AnswerButton3,
+        AnswerButton4
+    };
+
+            foreach (Button button in answerButtons)
             {
-                AnswerButton1,
-                AnswerButton2,
-                AnswerButton3,
-                AnswerButton4
-            };
+                button.IsEnabled = false;
+            }
 
-
-            CreateRandomPractice();
-
-            ShowQuestion();
+            NextButton.IsVisible = false;
         }
 
 
@@ -462,48 +465,143 @@ namespace Cortis
         // 5개 중 의료기기 3개 랜덤 선택
         // 각 의료기기에서 오류 1개 랜덤 선택
         // ==========================================
-        private void CreateRandomPractice()
+
+        private bool isLoading = false;
+
+        protected override async void OnAppearing()
         {
-            List<MedicalDevice> devices =
-                CreateDevices();
+            base.OnAppearing();
 
+            if (isLoading || questions.Count > 0)
+                return;
 
-            Shuffle(devices);
+            isLoading = true;
 
+            DeviceNameLabel.Text = "데이터 불러오는 중...";
+            SituationLabel.Text = "Firebase에 연결하고 있습니다.";
 
-            questions.Clear();
-
-
-            int count =
-                Math.Min(3, devices.Count);
-
-
-            for (int i = 0; i < count; i++)
+            try
             {
-                MedicalDevice device =
-                    devices[i];
+                FirebaseService service = new FirebaseService();
 
+                var data = await service.GetMedicalDevicesAsync();
 
-                int errorIndex =
-                    Random.Shared.Next(
-                        device.Errors.Count);
+                if (data == null)
+                {
+                    throw new Exception(
+                        "Firebase 데이터를 불러오지 못했습니다.");
+                }
 
+                // 의료기기 데이터 가져오기
+                var devices = data.Values
+                    .Where(d => d != null &&
+                                d.Errors != null &&
+                                d.Errors.Count > 0)
+                    .ToList();
 
-                ErrorScenario randomError =
-                    device.Errors[errorIndex];
+                if (devices.Count < 3)
+                {
+                    throw new Exception(
+                        "의료기기 데이터가 부족합니다.");
+                }
 
+                // 전체 오류 이름 가져오기
+                var allErrorNames = devices
+                    .SelectMany(d => d.Errors.Values)
+                    .Select(e => e.ErrorName)
+                    .Where(name => !string.IsNullOrWhiteSpace(name))
+                    .Distinct()
+                    .ToList();
 
-                questions.Add(
-                    new PracticeQuestion
+                if (allErrorNames.Count < 4)
+                {
+                    throw new Exception(
+                        "문제 선택지 데이터가 부족합니다.");
+                }
+
+                Shuffle(devices);
+
+                questions.Clear();
+
+                // 서로 다른 의료기기 3개 랜덤 선택
+                for (int i = 0; i < 3; i++)
+                {
+                    var device = devices[i];
+
+                    var errors = device.Errors.Values.ToList();
+
+                    var error = errors[
+                        Random.Shared.Next(errors.Count)];
+
+                    // 오답 선택지 만들기
+                    var wrongChoices = errors
+                        .Select(e => e.ErrorName)
+                        .Where(name => name != error.ErrorName)
+                        .Distinct()
+                        .ToList();
+
+                    Shuffle(wrongChoices);
+
+                    var extraChoices = allErrorNames
+                        .Where(name =>
+                            name != error.ErrorName &&
+                            !wrongChoices.Contains(name))
+                        .ToList();
+
+                    Shuffle(extraChoices);
+
+                    wrongChoices.AddRange(extraChoices);
+
+                    questions.Add(new PracticeQuestion
                     {
-                        DeviceName =
-                            device.Name,
+                        DeviceName = device.Name,
 
-                        Scenario =
-                            randomError
+                        Scenario = new ErrorScenario
+                        {
+                            ErrorName = error.ErrorName,
+                            Situation = error.Situation,
+                            Solution = error.Solution,
+                            WrongChoices = wrongChoices
+                                .Take(3)
+                                .ToArray()
+                        }
                     });
+                }
+
+                currentIndex = 0;
+                wrongCount = 0;
+
+                ShowQuestion();
+
+                StatusLabel.Text =
+                    "Firebase 문제를 불러왔습니다. 답을 선택하세요.";
+            }
+            catch (Exception ex)
+            {
+                questions.Clear();
+
+                foreach (Button button in answerButtons)
+                {
+                    button.IsEnabled = false;
+                }
+
+                NextButton.IsVisible = false;
+
+                DeviceNameLabel.Text = "연결 실패";
+                SituationLabel.Text = "홈으로 돌아간 후 다시 시도하세요.";
+                StatusLabel.Text = "데이터 불러오기 실패";
+
+                await DisplayAlert(
+                    "Firebase 연결 오류",
+                    ex.Message,
+                    "확인");
+            }
+            finally
+            {
+                isLoading = false;
             }
         }
+
 
 
         // ==========================================
@@ -530,6 +628,32 @@ namespace Cortis
 
             DeviceNameLabel.Text =
                 question.DeviceName;
+            switch (question.DeviceName)
+            {
+                case "혈압계":
+                    DeviceImage.Source = "bp.png";
+                    break;
+
+                case "심전도 모니터":
+                    DeviceImage.Source = "ecg.png";
+                    break;
+
+                case "산소포화도계":
+                    DeviceImage.Source = "spo2.png";
+                    break;
+
+                case "수액펌프":
+                    DeviceImage.Source = "infusion_pump.png";
+                    break;
+
+                case "인공호흡기":
+                    DeviceImage.Source = "ventilator.png";
+                    break;
+
+                default:
+                    DeviceImage.Source = null;
+                    break;
+            }
 
 
             SituationLabel.Text =
@@ -777,7 +901,32 @@ namespace Cortis
             if (currentIndex == questions.Count - 1)
             {
                 // 학습 기록 저장
-                SaveStudyResult();
+
+                if (!NextButton.IsEnabled)
+                    return;
+
+                NextButton.IsEnabled = false;
+
+                try
+                {
+                    StudyService studyService = new();
+
+                    await studyService.SaveResultAsync(
+                        questions.Count,
+                        wrongCount);
+                }
+                catch (Exception ex)
+                {
+                    NextButton.IsEnabled = true;
+
+                    await DisplayAlert(
+                        "저장 실패",
+                        ex.Message,
+                        "확인");
+
+                    return;
+                }
+
 
 
                 await DisplayAlert(

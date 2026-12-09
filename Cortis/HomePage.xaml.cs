@@ -1,128 +1,128 @@
-using System;
+Ôªøusing System;
+using System.Threading.Tasks;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Graphics;
-using Microsoft.Maui.Storage;
 
 namespace Cortis
 {
     public partial class HomePage : ContentPage
     {
+        private readonly StudyService studyService = new();
+
+        private int loadVersion = 0;
+
         public HomePage()
         {
             InitializeComponent();
-
-            LoadTodayStudyStatus();
         }
 
-        
-
-        protected override void OnAppearing()
+        protected override async void OnAppearing()
         {
             base.OnAppearing();
 
-            // ∏∂¿Ã ∆‰¿Ã¡ˆ≥™ Ω«Ω¿ ∆‰¿Ã¡ˆø°º≠
-            // »®¿∏∑Œ µπæ∆ø√ ∂ß∏∂¥Ÿ ¥ŸΩ√ ¿–¿Ω
-            LoadTodayStudyStatus();
+            await LoadTodayStudyStatusAsync();
         }
 
-
-        private async void LoadTodayStudyStatus()
+        private async Task LoadTodayStudyStatusAsync()
         {
-            string today =
-                DateTime.Today.ToString("yyyy-MM-dd");
-
-            int sessions =
-                Preferences.Default.Get(
-                    $"Session_{today}",
-                    0);
-
-            int solved =
-                Preferences.Default.Get(
-                    $"Solved_{today}",
-                    0);
-
-            int wrong =
-                Preferences.Default.Get(
-                    $"Wrong_{today}",
-                    0);
-
-
-            // °⁄ ¿˙¿Â∞™ »Æ¿ŒøÎ
-            await DisplayAlert(
-                "»®ø°º≠ ¿–¿∫ ∞™",
-                $"≥Ø¬•: {today}\n" +
-                $"Ω«Ω¿: {sessions}\n" +
-                $"«ÿ∞·: {solved}\n" +
-                $"ø¿¥‰: {wrong}",
-                "»Æ¿Œ");
-
+            int version = ++loadVersion;
 
             DateLabel.Text =
-                DateTime.Today.ToString(
-                    "yyyy≥‚ Mø˘ d¿œ");
+                DateTime.Today.ToString("yyyyÎÖÑ MÏõî dÏùº");
 
+            StatusLabel.Text = "Î∂àÎü¨Ïò§Îäî Ï§ë";
 
-            SessionCountLabel.Text =
-                sessions.ToString();
+            StatusLabel.TextColor =
+                Color.FromArgb("#2563EB");
 
-            SolvedCountLabel.Text =
-                solved.ToString();
+            StatusBorder.BackgroundColor =
+                Color.FromArgb("#EEF2FF");
 
-            WrongCountLabel.Text =
-                wrong.ToString();
+            SessionCountLabel.Text = "-";
+            SolvedCountLabel.Text = "-";
+            WrongCountLabel.Text = "-";
 
+            ProgressTextLabel.Text = "- / 3 Î¨∏Ï†ú";
+            TodayProgressBar.Progress = 0;
 
-            int progressSolved =
-                Math.Min(solved, 3);
-
-            ProgressTextLabel.Text =
-                $"{progressSolved} / 3 πÆ¡¶";
-
-            TodayProgressBar.Progress =
-                Math.Min(
-                    solved / 3.0,
-                    1.0);
-
-
-            if (solved >= 3)
+            try
             {
-                StatusLabel.Text =
-                    "«–Ω¿ øœ∑·";
+                StudyRecord record =
+                    await studyService.GetTodayAsync();
 
-                StatusLabel.TextColor =
-                    Color.FromArgb("#15803D");
+                if (version != loadVersion)
+                    return;
 
-                StatusBorder.BackgroundColor =
-                    Color.FromArgb("#DCFCE7");
+                int sessions = record.Sessions;
+                int solved = record.Solved;
+                int wrong = record.Wrong;
+
+                SessionCountLabel.Text =
+                    sessions.ToString();
+
+                SolvedCountLabel.Text =
+                    solved.ToString();
+
+                WrongCountLabel.Text =
+                    wrong.ToString();
+
+                ProgressTextLabel.Text =
+                    $"{Math.Min(solved, 3)} / 3 Î¨∏Ï†ú";
+
+                TodayProgressBar.Progress =
+                    Math.Clamp(solved / 3.0, 0.0, 1.0);
+
+                if (solved >= 3)
+                {
+                    StatusLabel.Text = "ÌïôÏäµ ÏôÑÎ£å";
+
+                    StatusLabel.TextColor =
+                        Color.FromArgb("#15803D");
+
+                    StatusBorder.BackgroundColor =
+                        Color.FromArgb("#DCFCE7");
+                }
+                else if (solved > 0)
+                {
+                    StatusLabel.Text = "ÌïôÏäµ Ï§ë";
+
+                    StatusLabel.TextColor =
+                        Color.FromArgb("#D97706");
+
+                    StatusBorder.BackgroundColor =
+                        Color.FromArgb("#FEF3C7");
+                }
+                else
+                {
+                    StatusLabel.Text = "ÌïôÏäµ Ï†Ñ";
+
+                    StatusLabel.TextColor =
+                        Color.FromArgb("#2563EB");
+
+                    StatusBorder.BackgroundColor =
+                        Color.FromArgb("#EEF2FF");
+                }
             }
-            else if (solved > 0)
+            catch (Exception)
             {
-                StatusLabel.Text =
-                    "«–Ω¿ ¡ﬂ";
+                if (version != loadVersion)
+                    return;
+
+                StatusLabel.Text = "Ï°∞Ìöå Ïã§Ìå®";
 
                 StatusLabel.TextColor =
-                    Color.FromArgb("#D97706");
+                    Color.FromArgb("#DC2626");
 
                 StatusBorder.BackgroundColor =
-                    Color.FromArgb("#FEF3C7");
-            }
-            else
-            {
-                StatusLabel.Text =
-                    "«–Ω¿ ¿¸";
+                    Color.FromArgb("#FEE2E2");
 
-                StatusLabel.TextColor =
-                    Color.FromArgb("#2563EB");
-
-                StatusBorder.BackgroundColor =
-                    Color.FromArgb("#EEF2FF");
+                DateLabel.Text =
+                    "Ïó∞Í≤∞ ÌôïÏù∏ ÌõÑ ÌôàÏóê Îã§Ïãú Îì§Ïñ¥Ïò§ÏÑ∏Ïöî.";
             }
         }
 
-
         private async void OnStartPracticeClicked(
-            object sender,
-            EventArgs e)
+            object sender, EventArgs e)
         {
             await Shell.Current.GoToAsync(
                 nameof(PracticePage));
